@@ -4,7 +4,17 @@ on:
     paths:
       - "components/**"
       - "ci/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "components/**"
+      - "ci/**"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
+
+env:
+  # Keep in sync with the version validated locally; bump deliberately.
+  ESPHOME_VERSION: "2026.6.5"
 
 jobs:
   validate:
@@ -14,16 +24,15 @@ jobs:
     name: Validate ${{ matrix.esp }} config
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v4
       - name: Setup Python
-        uses: actions/setup-python@master
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.11"
       - name: Install ESPHome
         run: |
           python -m pip install --upgrade pip
-          pip install -U esphome
-          pip install -U pillow
+          pip install "esphome==${{ env.ESPHOME_VERSION }}" pillow
 
       - name: Validate ${{ matrix.esp }} default Config
         run: esphome config ci/${{ matrix.esp }}.yaml
@@ -37,16 +46,15 @@ jobs:
     name: Build ${{ matrix.esp }} firmware
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v4
       - name: Setup Python
-        uses: actions/setup-python@master
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.11"
       - name: Install ESPHome
         run: |
           python -m pip install --upgrade pip
-          pip install -U esphome
-          pip install -U pillow
+          pip install "esphome==${{ env.ESPHOME_VERSION }}" pillow
       - name: Build ${{ matrix.esp }} default config
         run: esphome compile ci/${{ matrix.esp }}.yaml
 
