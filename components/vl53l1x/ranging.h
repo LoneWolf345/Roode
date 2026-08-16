@@ -20,8 +20,10 @@ __attribute__((unused)) static const RangingMode *Shortest = new RangingMode("Sh
 __attribute__((unused)) static const RangingMode *Short = new RangingMode("Short", 20);
 __attribute__((unused)) static const RangingMode *Medium = new RangingMode("Medium", 33);
 __attribute__((unused)) static const RangingMode *Long = new RangingMode("Long", 50);
-__attribute__((unused)) static const RangingMode *Longer = new RangingMode("Longer", 100);
-__attribute__((unused)) static const RangingMode *Longest = new RangingMode("Longest", 200);
+// Timing budgets for the two longest modes are reduced from the stock 100/200ms
+// to sample faster; this trades some max range and noise immunity for latency.
+__attribute__((unused)) static const RangingMode *Longer = new RangingMode("Longer", 50);
+__attribute__((unused)) static const RangingMode *Longest = new RangingMode("Longest", 100);
 // NOLINTEND(cert-err58-cpp)
 }  // namespace Ranging
 
