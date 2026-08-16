@@ -6,6 +6,10 @@
   migrate to `number_schema()`, `binary_sensor_schema()`, `text_sensor_schema()`
   and drop APIs removed from ESPHome (`NUMBER_SCHEMA`, `BINARY_SENSOR_SCHEMA`),
   update the ESP8266 CI config to the modern `esp8266:` platform syntax
+- Vendor the VL53L1X_ULD driver (v1.2.3) into `components/vl53l1x/uld/` and
+  route its I2C through ESPHome's own i2c bus instead of Arduino `Wire`, which
+  current ESPHome no longer provides on ESP32 (its i2c bus runs on ESP-IDF
+  there, Arduino framework included)
 - Apply the intended timing-budget reduction in `ranging.h` where it takes
   effect (`Longer` 100ms -> 50ms, `Longest` 200ms -> 100ms); the previous change
   had only edited unused variables

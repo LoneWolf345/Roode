@@ -1,4 +1,5 @@
 #include "vl53l1x.h"
+#include "VL53L1X_i2ccoms.h"
 
 namespace esphome {
 namespace vl53l1x {
@@ -21,6 +22,9 @@ void VL53L1X::dump_config() {
 
 void VL53L1X::setup() {
   ESP_LOGD(TAG, "Beginning setup");
+
+  // Route the vendored ULD driver's IO through ESPHome's i2c bus.
+  set_i2ccoms_bus(this->bus_);
 
   // TODO use xshut_pin, if given, to change address
   auto status = this->init();
