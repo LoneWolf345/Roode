@@ -18,6 +18,11 @@ button:
     on_press:
       - lambda: id(roode_platform)->recalibration();
     entity_category: config
+  - platform: template
+    name: $friendly_name Reset Counter
+    on_press:
+      - lambda: id(roode_platform)->resetCounter();
+    entity_category: config
 
 number:
   - platform: roode

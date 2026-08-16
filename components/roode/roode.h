@@ -23,34 +23,10 @@ static const char *const TAG = "Roode";
 static const char *const SETUP = "Setup";
 static const char *const CALIBRATION = "Sensor Calibration";
 
-/*
-Use the VL53L1X_SetTimingBudget function to set the TB in milliseconds. The TB
-values available are [15, 20, 33, 50, 100, 200, 500]. This function must be
-called after VL53L1X_SetDistanceMode. Note: 15 ms only works with Short distance
-mode. 100 ms is the default value. The TB can be adjusted to improve the
-standard deviation (SD) of the measurement. Increasing the TB, decreases the SD
-but increases the power consumption.
-*/
-
-static int delay_between_measurements = 0;
-static int time_budget_in_ms = 0;
-
-/*
-Parameters which define the time between two different measurements in various
-modes (https://www.st.com/resource/en/datasheet/vl53l1x.pdf) The timing budget
-and inter-measurement period should not be called when the sensor is ranging.
-The user has to stop the ranging, change these parameters, and restart ranging
-The minimum inter-measurement period must be longer than the timing budget + 4
-ms.
-// Lowest possible is 15ms with the ULD API
-(https://www.st.com/resource/en/user_manual/um2510-a-guide-to-using-the-vl53l1x-ultra-lite-driver-stmicroelectronics.pdf)
-Valid values: [15,20,33,50,100,200,500]
-*/
-static int time_budget_in_ms_short = 15;  // max range: 1.3m
-static int time_budget_in_ms_medium = 33;
-static int time_budget_in_ms_medium_long = 50;
-static int time_budget_in_ms_long = 50; // Default was 100
-static int time_budget_in_ms_max = 100;  // Default was 200, max range: 4m
+// Timing budgets and inter-measurement delays are defined per mode by the
+// RangingMode instances in components/vl53l1x/ranging.h. Valid budgets are
+// [15, 20, 33, 50, 100, 200, 500] ms; 15ms only works in Short distance mode
+// (https://www.st.com/resource/en/user_manual/um2510-a-guide-to-using-the-vl53l1x-ultra-lite-driver-stmicroelectronics.pdf).
 
 class Roode : public PollingComponent {
  public:
@@ -127,7 +103,7 @@ class Roode : public PollingComponent {
   bool handle_sensor_status();
   void calibrateDistance();
   void calibrate_zones();
-  const RangingMode *determine_raning_mode(uint16_t average_entry_zone_distance, uint16_t average_exit_zone_distance);
+  const RangingMode *determine_ranging_mode(uint16_t average_entry_zone_distance, uint16_t average_exit_zone_distance);
   void publish_sensor_configuration(Zone *entry, Zone *exit, bool isMax);
   void updateCounter(int delta);
   Orientation orientation_{Parallel};

@@ -1,12 +1,7 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import binary_sensor
-import esphome.final_validate as fv
-from esphome.const import (
-    CONF_ID,
-    CONF_DEVICE_CLASS,
-    DEVICE_CLASS_OCCUPANCY,
-)
+from esphome.const import DEVICE_CLASS_OCCUPANCY
 from . import Roode, CONF_ROODE_ID
 
 DEPENDENCIES = ["roode"]
@@ -17,35 +12,16 @@ TYPES = [CONF_PRESENCE]
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(CONF_ROODE_ID): cv.use_id(Roode),
-        cv.Optional(CONF_PRESENCE): binary_sensor.BINARY_SENSOR_SCHEMA.extend(
-            {
-                cv.GenerateID(): cv.declare_id(binary_sensor.BinarySensor),
-            }
+        cv.Optional(CONF_PRESENCE): binary_sensor.binary_sensor_schema(
+            device_class=DEVICE_CLASS_OCCUPANCY,
         ),
     }
 )
 
 
-# def validate_can_use_presence(value):
-#     main = fv.full_config.get()["roode"][0]
-#     presence_sensor = main.get(CONF_USE_PRESENCE)
-#     print(presence_sensor)
-#     if presence_sensor == False:
-#         raise cv.Invalid("Presence sensor is not enabled")
-#     else:
-#         return presence_sensor
-
-
-# FINAL_VALIDATE_SCHEMA = cv.Schema(
-#     {cv.Optional(CONF_PRESENCE): validate_can_use_presence}, extra=cv.ALLOW_EXTRA
-# )
-
-
 async def setup_conf(config, key, hub):
     if key in config:
-        conf = config[key]
-        sens = cg.new_Pvariable(conf[CONF_ID])
-        await binary_sensor.register_binary_sensor(sens, conf)
+        sens = await binary_sensor.new_binary_sensor(config[key])
         cg.add(getattr(hub, f"set_{key}_binary_sensor")(sens))
 
 
