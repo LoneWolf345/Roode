@@ -1,42 +1,26 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import text_sensor
-from esphome.const import (
-    CONF_ID,
-    CONF_ICON,
-    CONF_ENTITY_CATEGORY,
-    ENTITY_CATEGORY_DIAGNOSTIC,
-)
+from esphome.const import ENTITY_CATEGORY_DIAGNOSTIC
 from . import Roode, CONF_ROODE_ID
 
 DEPENDENCIES = ["roode"]
 
 VERSION = "version"
 ENTRY_EXIT_EVENT = "entry_exit_event"
-STATUS = "sensor_status"
 
-TYPES = [VERSION, ENTRY_EXIT_EVENT, STATUS]
+TYPES = [VERSION, ENTRY_EXIT_EVENT]
 
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(CONF_ROODE_ID): cv.use_id(Roode),
-        cv.Optional(VERSION): text_sensor.text_sensor_schema().extend(
-            {
-                cv.Optional(CONF_ICON, default="mdi:git"): cv.icon,
-                cv.GenerateID(): cv.declare_id(text_sensor.TextSensor),
-                cv.Optional(
-                    CONF_ENTITY_CATEGORY, default=ENTITY_CATEGORY_DIAGNOSTIC
-                ): cv.entity_category,
-            }
+        cv.Optional(VERSION): text_sensor.text_sensor_schema(
+            icon="mdi:git",
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
         ),
-        cv.Optional(ENTRY_EXIT_EVENT): text_sensor.text_sensor_schema().extend(
-            {
-                cv.Optional(CONF_ICON, default="mdi:sign-direction"): cv.icon,
-                cv.GenerateID(): cv.declare_id(text_sensor.TextSensor),
-                cv.Optional(
-                    CONF_ENTITY_CATEGORY, default=ENTITY_CATEGORY_DIAGNOSTIC
-                ): cv.entity_category,
-            }
+        cv.Optional(ENTRY_EXIT_EVENT): text_sensor.text_sensor_schema(
+            icon="mdi:sign-direction",
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
         ),
     }
 )
@@ -44,9 +28,7 @@ CONFIG_SCHEMA = cv.Schema(
 
 async def setup_conf(config, key, hub):
     if key in config:
-        conf = config[key]
-        sens = cg.new_Pvariable(conf[CONF_ID])
-        await text_sensor.register_text_sensor(sens, conf)
+        sens = await text_sensor.new_text_sensor(config[key])
         cg.add(getattr(hub, f"set_{key}_text_sensor")(sens))
 
 
