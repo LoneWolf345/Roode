@@ -25,7 +25,7 @@ People counter working with any smart home system which supports ESPHome/MQTT li
   - **Wemos D1 Mini ESP32** <-- Recommended
   - Wemos D1 mini (ESP8266)
   - NodeMCU V2
-- 1x VL53L1X driver that exposes calibration hooks and applies the range mode supplied by Roode
+- 1x VL53L1X breakout board
   - **Pololu** <-- Recommended
   - GY-53
   - Black PCB chinese sensor
@@ -77,7 +77,7 @@ Other than base ESPHome configuration the only config that's needed for Roode is
 
 ```yaml
 external_components:
-  - source: github://Lyr3x/Roode@master
+  - source: github://LoneWolf345/Roode@master
     refresh: always
 vl53l1x:
 roode:
@@ -91,7 +91,7 @@ However, we offer a lot of flexibility. Here's the full configuration spelled ou
 
 ```yml
 external_components:
-  - source: github://Lyr3x/Roode
+  - source: github://LoneWolf345/Roode
     refresh: always
     ref: master
 
@@ -193,6 +193,24 @@ number:
 Regardless of how close we can get, people counting will never be perfect.
 This allows the current people count to be adjusted easily via Home Assistant.
 
+The counter can also be reset to zero, and the zones recalibrated, from your own
+YAML — for example with template buttons (requires giving the `roode:` platform
+an `id`, e.g. `roode_platform`):
+
+```yaml
+button:
+  - platform: template
+    name: Recalibrate
+    entity_category: config
+    on_press:
+      - lambda: id(roode_platform)->recalibration();
+  - platform: template
+    name: Reset Counter
+    entity_category: config
+    on_press:
+      - lambda: id(roode_platform)->resetCounter();
+```
+
 #### Other sensors available
 
 ```yaml
@@ -204,18 +222,32 @@ binary_sensor:
 sensor:
   - platform: roode
     id: hallway
-    distance_sensor:
-      name: $friendly_name distance
+    distance_entry:
+      name: $friendly_name distance zone 0
       filters:
         - delta: 100.0
-    threshold_entry:
-      name: $friendly_name Zone 0
-    threshold_exit:
-      name: $friendly_name Zone 1
-    roi_height:
-      name: $friendly_name ROI height
-    roi_width:
-      name: $friendly_name ROI width
+    distance_exit:
+      name: $friendly_name distance zone 1
+      filters:
+        - delta: 100.0
+    max_threshold_entry:
+      name: $friendly_name max zone 0
+    max_threshold_exit:
+      name: $friendly_name max zone 1
+    min_threshold_entry:
+      name: $friendly_name min zone 0
+    min_threshold_exit:
+      name: $friendly_name min zone 1
+    roi_height_entry:
+      name: $friendly_name ROI height zone 0
+    roi_width_entry:
+      name: $friendly_name ROI width zone 0
+    roi_height_exit:
+      name: $friendly_name ROI height zone 1
+    roi_width_exit:
+      name: $friendly_name ROI width zone 1
+    sensor_status:
+      name: $friendly_name sensor status
 
 text_sensor:
   - platform: roode
@@ -347,7 +379,7 @@ graph TD
     VL53[Vl53L1X ToF Sensor]
     Roode[Roode firmware]
 
-    subgraph ESPHome sensors
+    subgraph ESPHome entities
         DistanceEntry[distance_entry]
         DistanceExit[distance_exit]
         MinThresholdEntry[min_threshold_entry]
